@@ -1,0 +1,19 @@
+
+###> symfony/framework-bundle ###
+#/.env.local        // Simplified for testing convenience
+#/.env.local.php    // Simplified for testing convenience
+#/.env.*.local      // Simplified for testing convenience
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> lexik/jwt-authentication-bundle ###
+/config/jwt/*.pem
+###< lexik/jwt-authentication-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

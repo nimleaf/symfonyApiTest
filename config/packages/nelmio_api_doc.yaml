@@ -1,0 +1,113 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: '%env(resolve:API_TITLE)%'
+            description: '%env(resolve:API_DESCRIPTION)%'
+            version: '%env(resolve:API_VERSION)%'
+        components:
+            securitySchemes:
+                bearerAuth:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+            security:
+                -   bearerAuth: [ ]
+            schemas:
+                BaseEntity:
+                    x-hidden: true
+                    type: object
+                    properties:
+                        id:
+                            type: integer
+                            example: 1
+                        createdAt:
+                            type: string
+                            format: date-time
+                            example: '01.08.2025 09:00:00'
+                        updatedAt:
+                            type: string
+                            format: date-time
+                            example: '01.08.2025 09:30:00'
+                ArticleResponse:
+                    allOf:
+                        - $ref: '#/components/schemas/BaseEntity'
+                    properties:
+                        title:
+                            type: string
+                            example: "My first article"
+                        content:
+                            type: string
+                            example: "This is the article content..."
+                        author:
+                            $ref: '#/components/schemas/UserResponse'
+
+                ArticleCreate:
+                    allOf:
+                        - $ref: '#/components/schemas/ArticleUpdate'
+                    required:
+                        - title
+                        - content
+
+                ArticleUpdate:
+                    type: object
+                    properties:
+                        title:
+                            type: string
+                            example: "Updated article title"
+                        content:
+                            type: string
+                            example: "Updated article content"
+
+                EnumUserRole:
+                    type: string
+                    enum:
+                        - admin
+                        - author
+                        - reader
+                    example: admin
+
+                UserResponse:
+                    allOf:
+                        - $ref: '#/components/schemas/BaseEntity'
+                    properties:
+                        name:
+                            type: string
+                            example: John Doe
+                        email:
+                            type: string
+                            format: email
+                            example: john@example.com
+                        role:
+                            $ref: '#/components/schemas/EnumUserRole'
+
+                UserUpdate:
+                    allOf:
+                        - $ref: '#/components/schemas/BaseEntity'
+                    properties:
+                        email:
+                            type: string
+                            format: email
+                            example: user@example.com
+                        password:
+                            type: string
+                            format: password
+                            example: secret123
+                        name:
+                            type: string
+                            example: John Doe
+                        role:
+                            $ref: '#/components/schemas/EnumUserRole'
+
+                UserCreate:
+                    allOf:
+                        - $ref: '#/components/schemas/UserUpdate'
+                    required:
+                        - email
+                        - password
+                        - name
+                        - role
+
+    areas:
+        path_patterns:
+            - '^(?!/(api/doc|_error)(/|$))' # Accepts routes under / except /api/doc or /_error
+            - '^src/OpenApi'

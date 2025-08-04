@@ -1,0 +1,54 @@
+services:
+
+  php:
+    image: webdevops/php-apache-dev:8.2
+    container_name: "${PROJECT_NAME}_php"
+    networks:
+      - default
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "80:80"
+    env_file:
+      - .env
+      - .env.local
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    container_name: "${PROJECT_NAME}_db"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}" ]
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data:rw # volumes
+
+  adminer:
+    image: adminer
+    container_name: "${PROJECT_NAME}_adminer"
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
+networks:
+  default:
+    name: "${PROJECT_NAME}_network"
+
+volumes:
+  db_data:
+    name: "${PROJECT_NAME}_db_data"
+
